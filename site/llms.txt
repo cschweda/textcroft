@@ -1,0 +1,27 @@
+# Textcroft
+
+> Textcroft is a free, open source (MIT) headless CMS for Node, now in development. It will keep content in Markdown and YAML files under Git, and serve it to any website through REST or GraphQL, with no database server.
+
+**Status, December 23, 2026: the design is written, and there is nothing to install yet.** Everything below describes the plan for version 1.
+
+- Files are the source of truth. SQLite is used only as an index that can be rebuilt, and for private data such as users and tokens.
+- Components in Markdown use MDC syntax. A file names a component and never imports one. A Vue 3 renderer comes first, and the files don't depend on Vue.
+- Editors get a visual editor, drafts, version history, roles and accessibility checks before publishing.
+- One install will run many separate sites, with no set limit. There is no paid edition and no license key.
+- It will need a server that stays on, with a persistent disk, such as a small virtual server. It won't run on serverless hosts, but the websites that read from it can.
+- Textcroft is not affiliated with Strapi, Astro or Statamic.
+
+## Pages
+
+- [Textcroft](https://textcroft.com/): what it is, Vue component examples, a comparison with Strapi, Astro and Statamic, and the installation plan
+
+## Source and design
+
+- [Design document](https://github.com/cschweda/textcroft/blob/main/docs/design.md): decisions, file format, APIs, security and milestones
+- [README](https://github.com/cschweda/textcroft/blob/main/README.md): a short summary and the roadmap
+- [Changelog](https://github.com/cschweda/textcroft/blob/main/CHANGELOG.md): what has changed
+
+## Author
+
+- [Christopher Schweda](https://metaincognita.com/about): web developer and writer
+- [Metaincognita](https://metaincognita.com/): his other projects
