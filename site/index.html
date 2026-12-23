@@ -83,23 +83,58 @@ There is always the kale.</code></pre>
   <section class="wrap" id="vue" aria-labelledby="vue-h">
     <h2 id="vue-h">Vue components, inside Markdown</h2>
     <p class="note">Write a Vue 3 component once, and anyone can use it in an article. Textcroft will use MDC, short for Markdown Components, the syntax that <a href="https://content.nuxt.com/docs/files/markdown">Nuxt Content</a> already uses.</p>
-    <div class="cols code">
-      <figure>
-        <figcaption>In the article</figcaption>
-        <pre tabindex="0" role="region" aria-label="Markdown that uses two components"><code>Kale is :<b>badge</b>[hardy]{color="green"}
-and in no hurry.
+    <article class="ex">
+      <h3><span>Simple</span> A word in a sentence</h3>
+      <p>One property and a slot. The words in square brackets go where the component says <code>&lt;slot /&gt;</code>.</p>
+      <div class="cols code">
+        <div class="left">
+        <figure>
+          <figcaption>In the article</figcaption>
+          <pre tabindex="0" role="region" aria-label="Simple example, Markdown"><code>Kale is :<b>badge</b>[hardy]{<b>color</b>="green"}
+and in no hurry.</code></pre>
+        </figure>
+      <figure class="out">
+        <figcaption>What a reader sees</figcaption>
+        <div class="render"><p>Kale is <span class="badge">hardy</span> and in no hurry.</p></div>
+      </figure>
+        </div>
+        <figure>
+          <figcaption>Badge.vue</figcaption>
+          <pre tabindex="0" role="region" aria-label="Simple example, Badge.vue"><code>&lt;script setup lang="ts"&gt;
+defineProps&lt;{ <b>color</b>?: 'green' | 'amber' }&gt;()
+&lt;/script&gt;
 
-::<b>planting-note</b>
+&lt;template&gt;
+  &lt;span class="badge" :data-color="<b>color</b>"&gt;
+    &lt;slot /&gt;
+  &lt;/span&gt;
+&lt;/template&gt;</code></pre>
+        </figure>
+      </div>
+    </article>
+    <article class="ex">
+      <h3><span>Everyday</span> A box with its own fields</h3>
+      <p>Named properties, and Markdown inside. An editor would fill in Crop and Sow as two form fields.</p>
+      <div class="cols code">
+        <div class="left">
+        <figure>
+          <figcaption>In the article</figcaption>
+          <pre tabindex="0" role="region" aria-label="Everyday example, Markdown"><code>::<b>planting-note</b>
 ---
 <b>crop</b>: Kale
 <b>sow</b>: Late July
 ---
-Frost makes it sweeter.
+Frost makes it **sweeter**.
 ::</code></pre>
+        </figure>
+      <figure class="out">
+        <figcaption>What a reader sees</figcaption>
+        <div class="render"><div class="pn"><p class="pn-t">Kale</p><p>Sow: Late July</p><p>Frost makes it <strong>sweeter</strong>.</p></div></div>
       </figure>
-      <figure>
-        <figcaption>In your website: PlantingNote.vue</figcaption>
-        <pre tabindex="0" role="region" aria-label="The Vue 3 component"><code>&lt;script setup lang="ts"&gt;
+        </div>
+        <figure>
+          <figcaption>PlantingNote.vue</figcaption>
+          <pre tabindex="0" role="region" aria-label="Everyday example, PlantingNote.vue"><code>&lt;script setup lang="ts"&gt;
 defineProps&lt;{ <b>crop</b>: string, <b>sow</b>: string }&gt;()
 &lt;/script&gt;
 
@@ -110,8 +145,92 @@ defineProps&lt;{ <b>crop</b>: string, <b>sow</b>: string }&gt;()
     &lt;slot /&gt;
   &lt;/aside&gt;
 &lt;/template&gt;</code></pre>
+        </figure>
+      </div>
+    </article>
+    <article class="ex">
+      <h3><span>Complex</span> A chart, from a list</h3>
+      <p>The article holds a list and two named slots. Vue does the rest: it adds up the total, scales the bars and builds a table for anyone who can’t see them.</p>
+      <div class="cols code">
+        <div class="left">
+        <figure>
+          <figcaption>In the article</figcaption>
+          <pre tabindex="0" role="region" aria-label="Complex example, Markdown"><code>::<b>harvest-log</b>
+---
+<b>unit</b>: pounds
+<b>crops</b>:
+  - name: Kale
+    picked: 14
+  - name: Beets
+    picked: 9
+  - name: Tomatoes
+    picked: 31
+---
+#<b>title</b>
+What the garden gave
+
+#<b>note</b>
+The tomatoes quit in December.
+::</code></pre>
+        </figure>
+      <figure class="out">
+        <figcaption>What a reader sees</figcaption>
+        <div class="render"><div class="hl">
+          <p class="hl-t">What the garden gave</p>
+          <div class="bar" aria-hidden="true">Kale <i class="w45"></i></div>
+          <div class="bar" aria-hidden="true">Beets <i class="w29"></i></div>
+          <div class="bar" aria-hidden="true">Tomatoes <i class="w100"></i></div>
+          <details><summary>54 pounds in all</summary>
+            <table><tbody><tr><th scope="row">Kale</th><td>14 pounds</td></tr><tr><th scope="row">Beets</th><td>9 pounds</td></tr><tr><th scope="row">Tomatoes</th><td>31 pounds</td></tr></tbody></table>
+          </details>
+          <p>The tomatoes quit in December.</p>
+        </div></div>
       </figure>
-    </div>
+        </div>
+        <figure>
+          <figcaption>HarvestLog.vue</figcaption>
+          <pre tabindex="0" role="region" aria-label="Complex example, HarvestLog.vue"><code>&lt;script setup lang="ts"&gt;
+import { computed } from 'vue'
+
+const props = defineProps&lt;{
+  <b>unit</b>: string
+  <b>crops</b>: { name: string, picked: number }[]
+}&gt;()
+
+const most = computed(() =&gt;
+  Math.max(...props.<b>crops</b>.map(c =&gt; c.picked)))
+const total = computed(() =&gt;
+  props.<b>crops</b>.reduce((sum, c) =&gt; sum + c.picked, 0))
+const width = (n: number) =&gt; `${n / most.value * 100}%`
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;figure&gt;
+    &lt;figcaption&gt;&lt;slot name="<b>title</b>" /&gt;&lt;/figcaption&gt;
+
+    &lt;div v-for="c in <b>crops</b>" :key="c.name" aria-hidden="true"&gt;
+      {{ c.name }} &lt;i :style="{ width: width(c.picked) }" /&gt;
+    &lt;/div&gt;
+
+    &lt;details&gt;
+      &lt;summary&gt;{{ total }} {{ <b>unit</b> }} in all&lt;/summary&gt;
+      &lt;table&gt;
+        &lt;tbody&gt;
+          &lt;tr v-for="c in <b>crops</b>" :key="c.name"&gt;
+            &lt;th scope="row"&gt;{{ c.name }}&lt;/th&gt;
+            &lt;td&gt;{{ c.picked }} {{ <b>unit</b> }}&lt;/td&gt;
+          &lt;/tr&gt;
+        &lt;/tbody&gt;
+      &lt;/table&gt;
+    &lt;/details&gt;
+
+    &lt;slot name="<b>note</b>" /&gt;
+  &lt;/figure&gt;
+&lt;/template&gt;</code></pre>
+        </figure>
+      </div>
+    </article>
+    <p class="after">These are ordinary Vue 3 components, with nothing from Textcroft in them. You match each name to a component once, in your website, and choose the styling there too.</p>
     <dl class="list">
       <div><dt>Editors get a form</dt><dd>A short model file lists what a component accepts. The editor will show those as labeled fields, so nobody types colons.</dd></div>
       <div><dt>Slots, lists and nesting</dt><dd>Properties can hold lists and objects. Components can sit in a sentence, or inside each other.</dd></div>
