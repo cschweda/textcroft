@@ -1,0 +1,64 @@
+<!doctype html>
+<!-- Source of og-image.png (1200 by 630). Open at that size and capture the viewport. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Textcroft social card</title>
+<style>
+  @font-face {
+    font-family: "Inter Variable";
+    src: url("https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.3.2/files/inter-latin-wght-normal.woff2") format("woff2");
+    font-weight: 100 900;
+  }
+  :root { --bg: #0b0b0b; --ink: #f4f4f2; --muted: #979792; --accent: #35c15f; }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    position: relative; width: 1200px; height: 630px; overflow: hidden;
+    background: var(--bg); color: var(--ink);
+    font-family: "Inter Variable", Helvetica, Arial, sans-serif;
+  }
+  .top {
+    position: absolute; left: 48px; top: 42px; width: 776px; padding-bottom: 16px;
+    display: flex; justify-content: space-between; border-bottom: 1px solid var(--ink);
+    font-size: 19px; font-weight: 500; letter-spacing: -0.01em;
+  }
+  .top .status { color: var(--accent); }
+  h1 {
+    position: absolute; left: 37px; top: 158px;
+    font-size: 210px; font-weight: 700; line-height: 1; letter-spacing: -0.058em; white-space: nowrap;
+  }
+  .meaning { position: absolute; left: 48px; top: 392px; font-size: 21px; letter-spacing: -0.01em; color: var(--muted); }
+  .meaning b { color: var(--ink); font-weight: 700; }
+  .tagline {
+    position: absolute; left: 48px; bottom: 44px;
+    font-size: 36px; font-weight: 700; line-height: 1.14; letter-spacing: -0.035em;
+  }
+  /* The field: furrows that are also lines of text. */
+  .field { position: absolute; right: 0; top: 0; width: 328px; height: 630px; background: var(--accent); color: var(--bg); }
+  .field span { position: absolute; left: 36px; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+  .field .file { top: 40px; }
+  .field .domain { bottom: 42px; }
+  .field svg { position: absolute; left: 36px; top: 100px; }
+</style>
+</head>
+<body>
+  <div class="top"><span>Open source</span><span>Headless CMS</span><span>REST + GraphQL</span><span class="status">In development</span></div>
+  <h1>textcroft</h1>
+  <p class="meaning"><b>croft</b>, a small farm worked by the family that lives on it</p>
+  <p class="tagline">Your content stays in files.<br>No database server.</p>
+  <div class="field">
+    <span class="file">content/</span>
+    <svg width="292" height="440" viewBox="0 0 292 440" fill="#0b0b0b" aria-hidden="true">
+      <rect y="0" width="292" height="4"/>
+      <rect y="24" width="292" height="8"/>
+      <rect y="54" width="292" height="13"/>
+      <rect y="91" width="148" height="19"/>
+      <rect y="136" width="292" height="26"/>
+      <rect y="190" width="292" height="34"/>
+      <rect y="254" width="292" height="43"/>
+      <rect y="329" width="204" height="53"/>
+    </svg>
+    <span class="domain">textcroft.com</span>
+  </div>
+</body>
+</html>
