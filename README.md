@@ -20,7 +20,9 @@ and YAML, under Git, and serves it to any frontend through REST or GraphQL.
 - **SQLite is only an index.** It makes queries fast. Delete it and it rebuilds
   from your files.
 - **Everything is free.** Roles, revisions, Git and both APIs are MIT licensed.
-  There is no paid edition.
+  There is no paid edition, and no license key.
+- **Your server is the only limit.** Install it as often as you like, and run as many
+  separate sites in one install as the machine can hold.
 
 ## What content looks like
 
@@ -60,6 +62,7 @@ underneath. The format may still change before the first release.
 - Components in any Markdown field, with a Vue renderer first
 - Drafts, scheduled publishing, live preview and Git-backed history
 - Users, custom roles, two-factor sign-in and scoped API tokens
+- Many separate sites in one install, each with its own content, editors and API
 - Media library and navigation trees
 - Accessibility checks when an entry is published
 - An importer for Strapi 5

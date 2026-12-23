@@ -38,6 +38,7 @@ Developers who run small to mid-sized content sites, and the non-technical edito
 3. REST and GraphQL return the same data under the same permissions.
 4. An editor who has never seen Markdown can write prose, insert blocks and never damage a file.
 5. The admin meets WCAG 2.1 AA and helps authors publish accessible content.
+6. One install runs as many separate sites as the server can hold, and nobody ever needs a license key.
 
 ### Not goals for 1.0
 
@@ -56,7 +57,7 @@ Developers who run small to mid-sized content sites, and the non-technical edito
 | Visual schema builder | 1.2 | YAML models are enough for developers |
 | Plugin API | 1.2 | Publish it only after internal extension points settle |
 | SQLite or Postgres content driver | When someone needs it | See decision D2 |
-| Multi-site, SSO, approval workflows | Later | Not needed to prove the product |
+| SSO, approval workflows, sharing content between sites | Later | Not needed to prove the product |
 
 ---
 
@@ -75,6 +76,7 @@ Developers who run small to mid-sized content sites, and the non-technical edito
 | D9 | A local Git repo is always present; a remote is optional | History works out of the box | Git must be installed on the server |
 | D10 | Models are edited as files, never through the production admin | Schema changes get reviewed and deployed like code | Non-developers can't add fields |
 | D11 | Component references in files are framework-neutral; Vue is the first renderer | One file can feed Vue, React, Svelte or Astro, and content outlives the frontend | No imports, expressions or bindings in content |
+| D12 | Sites are the top level of everything, from the first milestone | Retrofitting them would touch every path, query and permission | A single-site project carries one extra folder |
 
 ---
 
@@ -143,22 +145,41 @@ Parsing starts from `remark-mdc` (MIT), the parser behind Nuxt's MDC. In a trial
 ```
 project/
   textcroft.config.ts
-  models/
-    collections/articles.yaml
-    singles/settings.yaml
-    blocks/gallery.yaml
-    components/seo.yaml
-  content/                       <- its own Git repo, or part of the project's
-    collections/articles/2026-budget.md
-    singles/settings.yaml
-    navigation/main.yaml
-    media/2026/capitol.jpg.yaml  <- metadata: alt text, focal point, credit
-  media/                         <- the binaries, outside Git by default
-  data/                          <- never in Git
-    private.db
-    drafts/
-    index.db                     <- safe to delete
+  sites/
+    garden/
+      site.yaml                      <- name, hostnames, settings
+      models/
+        collections/articles.yaml
+        singles/settings.yaml
+        blocks/gallery.yaml
+        components/seo.yaml
+      content/                       <- its own Git repo, or part of the project's
+        collections/articles/2026-budget.md
+        singles/settings.yaml
+        navigation/main.yaml
+        media/2026/capitol.jpg.yaml  <- metadata: alt text, focal point, credit
+      media/                         <- the binaries, outside Git by default
+    office/
+      ...
+  data/                              <- never in Git
+    private.db                       <- users, roles, tokens, for every site
+    garden/
+      drafts/
+      index.db                       <- safe to delete
 ```
+
+### Sites
+
+A site is a separate publication: its own models, content, media, drafts, index, history and API. One install can hold any number of them. **Textcroft never counts sites, asks for a key or contacts a license server.** The limits are memory, disk and processor time.
+
+- **Isolation:** each site has its own index file. An API token belongs to one site. Every call into `ContentService` names a site, and a query can't cross from one to another.
+- **People:** one sign-in for the install, with roles granted per site. An editor sees only the sites they belong to.
+- **Addresses:** `/sites/garden/api/v1/...` and `/sites/garden/graphql`, or a hostname listed in `site.yaml`. An install with one site can leave the prefix out, so the examples in section 9 omit it.
+- **Failure:** an invalid model or a broken file affects its own site and no other.
+- **Idle sites** release their memory and open again on the next request.
+- **Not a hostile-tenant boundary.** Sites share one process, so one install suits sites run by people who trust each other. Customers who don't should get separate installs, which are free too.
+
+`textcroft site add <name>` creates a site while the server is running.
 
 ### A model
 
@@ -289,7 +310,7 @@ An invalid model is rejected at load and the last good one stays active. Renamin
 
 ## 7. Drafts, publishing and history
 
-- **Draft:** a file in `data/drafts/`, visible to every editor with access. Autosaved.
+- **Draft:** a file in the site's `drafts/` folder, visible to every editor with access. Autosaved.
 - **Publish:** runs checks, moves the content into `content/`, commits it.
 - **Published with changes:** the public version keeps being served while the draft is edited.
 - **Unpublish:** moves the entry back to drafts and commits the removal. **Earlier versions remain in Git history**, and the admin says so.
@@ -427,7 +448,9 @@ Each release candidate gets a red-team and blue-team pass, recorded in `SECURITY
 | Crash safety | 1,000 forced kills during writes: no corrupt files, no lost acknowledged saves |
 | Rebuild | Deleting `index.db` and rebuilding gives identical API results |
 | API parity | All contract scenarios match across REST and GraphQL |
-| Scale | 10,000 entries on a 2 vCPU, 4 GB server |
+| Scale | 10,000 entries in one site, on a 2 vCPU, 4 GB server |
+| Many sites | 50 sites of 500 entries each on the same server, within the read-speed target while one site rebuilds |
+| Site isolation | No token, role, query or preview link for one site returns anything from another |
 | Read speed | p95 under 100 ms for a 20-item list with one relation |
 | Rebuild speed | Under 60 seconds for 10,000 entries, while reads continue |
 | Accessibility | No axe violations; core tasks completed with NVDA, VoiceOver and keyboard only |
@@ -446,7 +469,7 @@ Commercial quality also covers what sits around the code: installation in under 
 - **Frontend:** anywhere, including Netlify. Static sites can rebuild from a publish webhook.
 - **Netlify can't host the CMS itself.** It has no persistent disk or long-running process.
 
-**Back up** `content/`, `media/`, `data/private.db` and `data/drafts/`. Don't back up `index.db`. A Git remote covers only published content and media metadata, so it is not a full backup. `textcroft backup` produces one archive with a consistent copy of the live SQLite file.
+**Back up** `sites/`, `data/private.db` and each site's `drafts/`. The `index.db` files can be left out. A Git remote covers only published content and media metadata, so it is not a full backup. `textcroft backup` produces one archive, for one site or the whole install, with a consistent copy of the live SQLite file.
 
 ---
 
@@ -457,7 +480,7 @@ Each ends at a gate. Don't start the next until the gate passes.
 | # | Deliverable | Gate |
 |---|---|---|
 | **M0** | MDC parser, serializer, Vue renderer and a bare editor page | Prose, pull quote, gallery and an inline badge survive save and reopen, and render as Vue components; round-trip suite passes |
-| **M1** | Core: models, file store, index, relations, `doctor`, CLI | Crash test and rebuild test pass |
+| **M1** | Core: sites, models, file store, index, relations, `doctor`, CLI | Crash test and rebuild test pass |
 | **M2** | REST and GraphQL, reading and writing, with tokens; the neutral content tree | Contract suite passes on both |
 | **M3** | Admin: sign-in, roles, lists, entry forms, media | A non-developer creates and publishes an entry unaided |
 | **M4** | Full editor, drafts, history, live preview, scheduling | Two people editing one entry never lose work |
@@ -479,6 +502,7 @@ Each ends at a gate. Don't start the next until the gate passes.
 | MDC syntax or its parser changes | Our own serializer, a pinned parser version, and a written description of the subset we support |
 | Files and index disagree | Hash checks at startup, watcher, `doctor`, disposable index |
 | Media fills the server disk | Usage on the health page, quotas, S3 driver in 1.1 |
+| One busy site slows the others | Per-site indexes, request limits, a usage view per site; separate installs when it matters |
 | Security upkeep after release | Few dependencies, automated updates, published support policy |
 | Too close to Statamic or Strapi | Clean-room rules below |
 

@@ -27,6 +27,7 @@
   <nav aria-label="Main"><ul>
     <li><a href="#what">What it is</a></li>
     <li><a href="#vue">Vue components</a></li>
+    <li><a href="#compare">Compare</a></li>
     <li><a href="#install">Installing it</a></li>
     <li><a href="https://github.com/cschweda/textcroft">GitHub</a></li>
   </ul></nav>
@@ -249,6 +250,49 @@ const width = (n: number) =&gt; `${n / most.value * 100}%`
       <div><dt>Check before publishing</dt><dd>Missing image descriptions, skipped headings and tables with no header row are caught first.</dd></div>
       <div><dt>Free, all of it</dt><dd>Users, roles, history and both APIs are MIT licensed. There’s no paid edition.</dd></div>
     </dl>
+  </section>
+
+  <section class="wrap" id="compare" aria-labelledby="compare-h">
+    <h2 id="compare-h">How it compares</h2>
+    <p class="note">The other three are finished, and good at what they do. The Textcroft column is a plan.</p>
+    <p class="hint">Scroll the table sideways to see all four.</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="Comparison table">
+      <table class="compare">
+        <thead><tr><td></td><th scope="col">Strapi</th><th scope="col">Astro</th><th scope="col">Statamic</th><th scope="col">Textcroft</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Use it today</th><td>Yes</td><td>Yes</td><td>Yes</td><td><strong>Not yet</strong></td></tr>
+          <tr><th scope="row">What it is</th><td>Headless CMS</td><td>Website framework, not a CMS</td><td>CMS built on Laravel</td><td>Headless CMS</td></tr>
+          <tr><th scope="row">Runs on</th><td>Node</td><td>Node</td><td>PHP</td><td>Node</td></tr>
+          <tr><th scope="row">Where content lives</th><td>A database</td><td>Files, or any source you connect</td><td>Files, or a database</td><td>Files</td></tr>
+          <tr><th scope="row">Editing screen</th><td>Yes</td><td>No. You add a CMS.</td><td>Yes</td><td>Planned</td></tr>
+          <tr><th scope="row">Components in Markdown</th><td>No. Blocks sit beside the text.</td><td>Yes, with MDX</td><td>Its own template tags, if you turn them on</td><td>Planned, with MDC and Vue 3</td></tr>
+          <tr><th scope="row">REST and GraphQL</th><td>Both, free</td><td>No</td><td>Both, in the paid edition</td><td>Planned: both, free</td></tr>
+          <tr><th scope="row">Several users, with roles</th><td>Free</td><td>No users</td><td>In the paid edition</td><td>Planned, free</td></tr>
+          <tr><th scope="row">Version history</th><td>In paid plans</td><td>Through Git</td><td>In the paid edition, or Git by hand</td><td>Planned, free</td></tr>
+          <tr><th scope="row">Separate sites in one install</th><td>Not built in</td><td>One project per site</td><td>In the paid edition, as variations of a site</td><td>Planned, with no set limit</td></tr>
+          <tr><th scope="row">Plugins and community</th><td>Large</td><td>Large</td><td>Established</td><td>None yet</td></tr>
+          <tr><th scope="row">Price to go live</th><td>Free. Paid plans from $45 a month.</td><td>Free</td><td>Free with one admin. Otherwise $349 for each install, then $99 a year for updates.</td><td>Free</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="fine">Checked on December 23, 2026, against each project’s own pages: <a href="https://strapi.io/pricing-cms">Strapi</a>, <a href="https://docs.astro.build/en/guides/content-collections/">Astro</a> and <a href="https://statamic.com/pricing">Statamic</a>. Prices are in US dollars and can change. Statamic also sells a subscription for people who run many sites. Textcroft isn’t affiliated with any of them.</p>
+  </section>
+
+  <section class="field why" aria-labelledby="why-h">
+    <div class="wrap">
+      <h2 id="why-h">Your server is the only limit</h2>
+      <div class="cols">
+        <div>
+          <p>Statamic showed that a serious CMS can live in files. Its free edition allows one admin. A second editor, roles, or an API means a paid license for every installation you put online.</p>
+          <p>Textcroft starts from the same idea and leaves out the license. Every feature will be in the one free edition.</p>
+        </div>
+        <ul class="ticks">
+          <li><b>Install it as often as you like.</b> No keys, no domains to register, nothing that phones home.</li>
+          <li><b>Run many sites in one install.</b> Each will have its own content, components, editors and API.</li>
+          <li><b>Stop when the server is full.</b> Memory and disk set the limit. Textcroft won’t.</li>
+        </ul>
+      </div>
+    </div>
   </section>
 
   <section class="wrap" id="install" aria-labelledby="install-h">
