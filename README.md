@@ -95,7 +95,8 @@ cd textcroft
 nvm install
 ```
 
-There is no code to run yet. Changes are recorded in the [changelog](CHANGELOG.md).
+There is no code to run yet. Read the [design](docs/design.md) for what is planned and why.
+Changes are recorded in the [changelog](CHANGELOG.md).
 
 ## The name
 
