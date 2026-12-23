@@ -24,7 +24,8 @@ and YAML, under Git, and serves it to any frontend through REST or GraphQL.
 
 ## What content looks like
 
-An entry is a Markdown file. Structured blocks sit inside the prose:
+An entry is a Markdown file. Components sit inside the prose, written in
+[MDC](https://content.nuxt.com/docs/files/markdown) syntax:
 
 ```markdown
 ---
@@ -35,13 +36,18 @@ date: 2026-12-23
 
 The budget has three parts, and only one of them is new.
 
-:::pull-quote {id="b7f3k2"}
-text: Only one of them is new.
+::pull-quote
+---
 attribution: Budget office
-:::
+---
+Only one of them is new.
+::
 
 The rest of the story continues here.
 ```
+
+The file names a component and never imports one, so it isn't tied to a framework. Each
+frontend decides what `pull-quote` looks like. Vue comes first.
 
 Editors never have to see this. They get a visual editor, and the file stays clean
 underneath. The format may still change before the first release.
@@ -50,7 +56,8 @@ underneath. The format may still change before the first release.
 
 - Collections, single entries and reusable components, defined in YAML
 - REST and GraphQL, for reading and writing, with the same permissions
-- A visual editor that mixes prose and structured blocks
+- A visual editor that mixes prose and components
+- Components in any Markdown field, with a Vue renderer first
 - Drafts, scheduled publishing, live preview and Git-backed history
 - Users, custom roles, two-factor sign-in and scoped API tokens
 - Media library and navigation trees
