@@ -11,3 +11,4 @@ and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 - Project setup: README, MIT license, changelog, Node version, ignore rules and
   social preview image.
+- A landing page for textcroft.com in `site/`, as static files for Netlify.

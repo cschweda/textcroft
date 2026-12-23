@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Textcroft: a headless CMS that keeps your content in files</title>
+<meta name="description" content="Textcroft is a free, open source headless CMS for Node, now in development. Your content stays in readable files, with REST and GraphQL and no database server.">
+<link rel="canonical" href="https://textcroft.com/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<meta name="theme-color" content="#0b0b0b">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://textcroft.com/">
+<meta property="og:title" content="Textcroft: a headless CMS that keeps your content in files">
+<meta property="og:description" content="Free and open source, for Node. REST and GraphQL, no database server. In development.">
+<meta property="og:image" content="https://textcroft.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Textcroft. Your content stays in files. No database server.">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap top">
+  <p>Open source headless CMS</p>
+  <nav aria-label="Main"><ul>
+    <li><a href="#what">What it is</a></li>
+    <li><a href="#install">Installing it</a></li>
+    <li><a href="https://github.com/cschweda/textcroft">GitHub</a></li>
+  </ul></nav>
+</header>
+
+<main id="main">
+  <section class="wrap hero">
+    <h1>textcroft</h1>
+    <div class="cols">
+      <p class="lead">Your content stays in files. No database server.</p>
+      <div>
+        <p>Textcroft is a free content management system for Node. It will keep every page in a text file you can open without it, and serve it to any website through REST or GraphQL.</p>
+        <p class="status"><strong>In development.</strong> The design is written. There is nothing to install yet.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="field" id="what" aria-labelledby="what-h">
+    <div class="wrap">
+      <h2 id="what-h">One file. Any website.</h2>
+      <div class="cols">
+        <figure>
+          <figcaption>What Textcroft will save</figcaption>
+          <pre tabindex="0" role="region" aria-label="Example content file"><code>---
+title: First Frost
+date: 2026-12-23
+---
+
+The tomatoes went last night.
+
+::pull-quote
+---
+attribution: Garden notes
+---
+The kale didn’t notice.
+::
+
+There is always the kale.</code></pre>
+        </figure>
+        <figure>
+          <figcaption>What your website could make of it</figcaption>
+          <div class="render">
+            <p class="r-title">First Frost</p>
+            <p>The tomatoes went last night.</p>
+            <blockquote><p>The kale didn’t notice.</p><p class="by">Garden notes</p></blockquote>
+            <p>There is always the kale.</p>
+          </div>
+        </figure>
+      </div>
+      <p class="after">The file names a component and never says how it looks. Your website decides that. Vue support comes first, and nothing in the file belongs to Vue.</p>
+    </div>
+  </section>
+
+  <section class="wrap" aria-labelledby="plan-h">
+    <h2 id="plan-h">What version 1 will do</h2>
+    <dl class="list">
+      <div><dt>Edit without Markdown</dt><dd>A visual editor for people, clean text files underneath.</dd></div>
+      <div><dt>Publish without a rebuild</dt><dd>The API serves a change as soon as it’s published.</dd></div>
+      <div><dt>REST and GraphQL</dt><dd>Read and write through either one, under the same permissions.</dd></div>
+      <div><dt>Keep every version</dt><dd>Published content lives in Git, so an old page can be read or brought back.</dd></div>
+      <div><dt>Check before publishing</dt><dd>Missing image descriptions, skipped headings and tables with no header row are caught first.</dd></div>
+      <div><dt>Free, all of it</dt><dd>Users, roles, history and both APIs are MIT licensed. There’s no paid edition.</dd></div>
+    </dl>
+  </section>
+
+  <section class="wrap" id="install" aria-labelledby="install-h">
+    <h2 id="install-h">Installing it</h2>
+    <p class="note"><strong>You can’t yet.</strong> This is the plan, so you can tell whether it will suit you. The commands will appear here when they work.</p>
+    <div class="cols">
+      <div>
+        <h3>What you’ll need</h3>
+        <ul class="ticks">
+          <li>A server that stays on, with a disk that keeps its files, such as a small virtual server.</li>
+          <li>Node and Git.</li>
+          <li>A domain name, if people will edit from elsewhere.</li>
+        </ul>
+        <p>You won’t need a database server. SQLite is built in, for search and sign-ins.</p>
+      </div>
+      <div>
+        <h3>How it will go</h3>
+        <ol class="steps">
+          <li>Create a project with one command.</li>
+          <li>Describe your content in short YAML files: articles, people, pages.</li>
+          <li>Start it on your own computer and try the editor.</li>
+          <li>Put it on your server, behind Nginx or in Docker.</li>
+          <li>Point your website at the API.</li>
+        </ol>
+      </div>
+    </div>
+    <h3>Where it can run</h3>
+    <div class="scroll" tabindex="0" role="region" aria-label="Where Textcroft can run">
+      <table>
+        <thead><tr><th scope="col">Host</th><th scope="col">Textcroft</th><th scope="col">Your website</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">A virtual server, such as a DigitalOcean droplet</th><td>Yes</td><td>Yes</td></tr>
+          <tr><th scope="row">A computer you own that stays on</th><td>Yes</td><td>Yes</td></tr>
+          <tr><th scope="row">A container host with a persistent disk</th><td>Yes</td><td>Yes</td></tr>
+          <tr><th scope="row">Netlify and other serverless hosts</th><td>No. They don’t keep files.</td><td>Yes</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="wrap" aria-labelledby="follow-h">
+    <h2 id="follow-h">Follow along</h2>
+    <p class="big">The first job is to prove that the editor can save a file and lose nothing. Everything else waits for that.</p>
+    <p class="actions"><a class="btn" href="https://github.com/cschweda/textcroft">Watch it on GitHub</a></p>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <p><b>croft</b>, a small farm, usually worked by the family that lives on it. Rhymes with “loft.”</p>
+  <p>Made by <a href="https://metaincognita.com">Christopher Schweda</a>. <a href="https://github.com/cschweda/textcroft/blob/main/LICENSE">MIT license</a>.</p>
+</footer>
+</body>
+</html>
