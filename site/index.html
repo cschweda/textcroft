@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Textcroft: a headless CMS that keeps your content in files</title>
-<meta name="description" content="Textcroft is a free, open source headless CMS for Node, now in development. Your content stays in readable files, with REST and GraphQL and no database server.">
+<meta name="description" content="Textcroft is a free, open source headless CMS for Node, now in development. Your content stays in readable files, with Vue components in Markdown, REST and GraphQL, and no database server.">
 <link rel="canonical" href="https://textcroft.com/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
@@ -26,6 +26,7 @@
   <p>Open source headless CMS</p>
   <nav aria-label="Main"><ul>
     <li><a href="#what">What it is</a></li>
+    <li><a href="#vue">Vue components</a></li>
     <li><a href="#install">Installing it</a></li>
     <li><a href="https://github.com/cschweda/textcroft">GitHub</a></li>
   </ul></nav>
@@ -75,8 +76,48 @@ There is always the kale.</code></pre>
           </div>
         </figure>
       </div>
-      <p class="after">The file names a component and never says how it looks. Your website decides that. Vue support comes first, and nothing in the file belongs to Vue.</p>
+      <p class="after">The file names a component and never says how it looks. Your website decides that.</p>
     </div>
+  </section>
+
+  <section class="wrap" id="vue" aria-labelledby="vue-h">
+    <h2 id="vue-h">Vue components, inside Markdown</h2>
+    <p class="note">Write a Vue 3 component once, and anyone can use it in an article. Textcroft will use MDC, short for Markdown Components, the syntax that <a href="https://content.nuxt.com/docs/files/markdown">Nuxt Content</a> already uses.</p>
+    <div class="cols code">
+      <figure>
+        <figcaption>In the article</figcaption>
+        <pre tabindex="0" role="region" aria-label="Markdown that uses two components"><code>Kale is :<b>badge</b>[hardy]{color="green"}
+and in no hurry.
+
+::<b>planting-note</b>
+---
+<b>crop</b>: Kale
+<b>sow</b>: Late July
+---
+Frost makes it sweeter.
+::</code></pre>
+      </figure>
+      <figure>
+        <figcaption>In your website: PlantingNote.vue</figcaption>
+        <pre tabindex="0" role="region" aria-label="The Vue 3 component"><code>&lt;script setup lang="ts"&gt;
+defineProps&lt;{ <b>crop</b>: string, <b>sow</b>: string }&gt;()
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;aside&gt;
+    &lt;h3&gt;{{ <b>crop</b> }}&lt;/h3&gt;
+    &lt;p&gt;Sow: {{ <b>sow</b> }}&lt;/p&gt;
+    &lt;slot /&gt;
+  &lt;/aside&gt;
+&lt;/template&gt;</code></pre>
+      </figure>
+    </div>
+    <dl class="list">
+      <div><dt>Editors get a form</dt><dd>A short model file lists what a component accepts. The editor will show those as labeled fields, so nobody types colons.</dd></div>
+      <div><dt>Slots, lists and nesting</dt><dd>Properties can hold lists and objects. Components can sit in a sentence, or inside each other.</dd></div>
+      <div><dt>Content can’t run code</dt><dd>An article names a component. It never imports one, and it can’t contain JavaScript.</dd></div>
+      <div><dt>Vue 3 first, not Vue only</dt><dd>Version 1 will come with a Vue renderer. The files don’t depend on it, so React, Svelte or Astro could follow without changing an article.</dd></div>
+    </dl>
   </section>
 
   <section class="wrap" aria-labelledby="plan-h">

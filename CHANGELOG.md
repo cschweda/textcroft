@@ -13,3 +13,4 @@ and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
   social preview image.
 - A landing page for textcroft.com in `site/`, as static files for Netlify.
 - The design document, in `docs/design.md`.
+- Vue components in Markdown (MDC), explained on the landing page.

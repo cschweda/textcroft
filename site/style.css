@@ -47,6 +47,10 @@ blockquote { padding: 4px 0 4px 20px; border-left: 6px solid #1d7a3a; font-size:
 .cols blockquote .by { margin-top: 8px; font-size: 17px; font-style: normal; }
 .after { max-width: 34em; margin-top: 32px; font-size: 21px; font-weight: 500; line-height: 1.45; }
 
+.code { margin-bottom: clamp(32px, 4vw, 56px); }
+.code pre { border: 2px solid var(--rule); }
+.code b { color: var(--green); font-weight: 700; }
+
 .list { display: grid; gap: 0 clamp(32px, 5vw, 72px); margin-top: clamp(28px, 4vw, 48px); }
 @media (min-width: 800px) { .cols, .list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .list div { padding: 20px 0 24px; border-top: 1px solid var(--rule); }
