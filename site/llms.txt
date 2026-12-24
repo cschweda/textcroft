@@ -1,10 +1,11 @@
 # Textcroft
 
-> Textcroft is a free, open source (MIT) headless CMS for Node, now in development. It will keep content in Markdown and YAML files under Git, and serve it to any website through REST or GraphQL, with no database server.
+> Textcroft is a free, open source (MIT) headless CMS for Node, now in development. It will keep content in Markdown and YAML files under Git by default, or in SQLite, and serve it to any website through REST or GraphQL, with no database server.
 
 **Status, December 23, 2026: the design is written, and there is nothing to install yet.** Everything below describes the plan for version 1.
 
-- Files are the source of truth. SQLite is used only as an index that can be rebuilt, and for private data such as users and tokens.
+- Files are the default store. Each site can choose SQLite instead: small, simple, one file, and fast enough for most blogs and text-based sites. It holds the same Markdown text, and a site can switch either way. Postgres, MySQL and MongoDB are not supported and not planned.
+- SQLite is also used for the search index, which can be rebuilt, and for private data such as users and tokens.
 - Components in Markdown use MDC syntax. A file names a component and never imports one. A Vue 3 renderer comes first, and the files don't depend on Vue.
 - Editors get a visual editor, drafts, version history, roles and accessibility checks before publishing.
 - One install will run many separate sites, with no set limit. There is no paid edition and no license key.

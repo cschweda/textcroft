@@ -9,7 +9,7 @@
 
 ## 1. What this is
 
-Textcroft is a self-hosted, headless CMS for Node. Content lives in readable files under Git. Any frontend can read and write it through REST or GraphQL.
+Textcroft is a self-hosted, headless CMS for Node. Content lives in readable files under Git, or in SQLite for sites that choose it. Any frontend can read and write it through REST or GraphQL.
 
 It takes ideas from two products and code from neither:
 
@@ -25,7 +25,7 @@ It takes ideas from two products and code from neither:
 
 **Tagline:** A small, sturdy place to grow your content.
 
-**In one line:** No database server, and your content is never locked in one.
+**In one line:** Files by default, SQLite if you like, and no database server.
 
 ### Who it is for
 
@@ -34,11 +34,12 @@ Developers who run small to mid-sized content sites, and the non-technical edito
 ### Goals for 1.0
 
 1. An editor clicks Publish and the API serves the change within one second, with no rebuild.
-2. Deleting the index loses nothing. It rebuilds from files.
+2. Deleting the index loses nothing. It rebuilds from the content.
 3. REST and GraphQL return the same data under the same permissions.
 4. An editor who has never seen Markdown can write prose, insert blocks and never damage a file.
 5. The admin meets WCAG 2.1 AA and helps authors publish accessible content.
 6. One install runs as many separate sites as the server can hold, and nobody ever needs a license key.
+7. Each site stores its content in files or in SQLite, and can switch from one to the other without losing a character.
 
 ### Not goals for 1.0
 
@@ -46,6 +47,7 @@ Developers who run small to mid-sized content sites, and the non-technical edito
 - Running more than one server process against the same content
 - User-generated content at volume (comments, orders, high-rate API writes)
 - Hosting on Netlify or other serverless platforms (see section 13)
+- Postgres, MySQL, MongoDB or any other database server, now or later
 
 ### Deferred, on purpose
 
@@ -56,7 +58,6 @@ Developers who run small to mid-sized content sites, and the non-technical edito
 | S3-compatible media storage | 1.1 | The storage interface ships in 1.0 with a local driver |
 | Visual schema builder | 1.2 | YAML models are enough for developers |
 | Plugin API | 1.2 | Publish it only after internal extension points settle |
-| SQLite or Postgres content driver | When someone needs it | See decision D2 |
 | SSO, approval workflows, sharing content between sites | Later | Not needed to prove the product |
 
 ---
@@ -65,9 +66,9 @@ Developers who run small to mid-sized content sites, and the non-technical edito
 
 | # | Decision | Reason | Cost we accept |
 |---|---|---|---|
-| D1 | Files are the only source of truth for published content | Portability, diffs, rollback, bulk edits | We must build relation integrity ourselves |
-| D2 | All content access goes through a `ContentStore` interface; only the file driver ships | Keeps a database option open without two sets of bugs | The interface may need changes when a second driver arrives |
-| D3 | SQLite is a disposable index | Files can't be filtered, sorted or searched quickly | Index and files can drift, so drift detection is required |
+| D1 | Files are the default store, and the source of truth for any site that uses them | Portability, diffs, rollback, bulk edits | We must build relation integrity ourselves |
+| D2 | All content access goes through a `ContentStore` interface with two drivers, files and SQLite | SQLite is small, simple and one file, and fast enough for most blogs and text-based sites | Every storage test runs twice |
+| D3 | Queries run on a disposable SQLite index, for both drivers | Files can't be filtered, sorted or searched quickly, and one query path is easier to trust than two | Index and content can drift, so drift detection is required |
 | D4 | A second SQLite file holds private data | Credentials and sessions must never enter Git | This file needs backups |
 | D5 | Rich text is Markdown with components in MDC syntax, not JSON or MDX | Readable files, useful diffs, and a syntax Nuxt users and editors already know | Parsing and saving must be proven lossless (Milestone 0) |
 | D6 | Drafts live outside Git | A public content repo must not leak unpublished work | Drafts need their own backup |
@@ -77,6 +78,8 @@ Developers who run small to mid-sized content sites, and the non-technical edito
 | D10 | Models are edited as files, never through the production admin | Schema changes get reviewed and deployed like code | Non-developers can't add fields |
 | D11 | Component references in files are framework-neutral; Vue is the first renderer | One file can feed Vue, React, Svelte or Astro, and content outlives the frontend | No imports, expressions or bindings in content |
 | D12 | Sites are the top level of everything, from the first milestone | Retrofitting them would touch every path, query and permission | A single-site project carries one extra folder |
+| D13 | A SQLite row stores the same text a file would hold | One parser and one serializer, and switching stores is a copy, not a translation | SQLite's own column types go unused for content |
+| D14 | SQLite is the only database, ever | It needs no server, so the promise holds | Sites that outgrow one server need another CMS |
 
 ---
 
@@ -93,11 +96,13 @@ Developers who run small to mid-sized content sites, and the non-technical edito
        (permissions, validation, query planning, publish checks)
               |                 |                 |
         ContentStore       IndexReader        PrivateStore
-        (file driver)      (index.db)         (private.db)
-              |                 ^
-       content/ files ----------+  indexer + file watcher
-              |
-          Git queue ---> optional remote
+      (files or SQLite)    (index.db)         (private.db)
+         |         |            ^
+         |     content.db ------+  indexer
+         |                      |
+      content/ files -----------+  indexer + file watcher
+         |
+     Git queue ---> optional remote
 ```
 
 **The central rule:** nothing reads or writes content except through `ContentService`. That includes the admin and the CLI.
@@ -140,14 +145,14 @@ Parsing starts from `remark-mdc` (MIT), the parser behind Nuxt's MDC. In a trial
 
 ---
 
-## 4. Files on disk
+## 4. Content on disk
 
 ```
 project/
   textcroft.config.ts
   sites/
     garden/
-      site.yaml                      <- name, hostnames, settings
+      site.yaml                      <- name, hostnames, storage, settings
       models/
         collections/articles.yaml
         singles/settings.yaml
@@ -166,6 +171,7 @@ project/
     garden/
       drafts/
       index.db                       <- safe to delete
+      content.db                     <- only if the site uses SQLite; not safe to delete
 ```
 
 ### Sites
@@ -180,6 +186,30 @@ A site is a separate publication: its own models, content, media, drafts, index,
 - **Not a hostile-tenant boundary.** Sites share one process, so one install suits sites run by people who trust each other. Customers who don't should get separate installs, which are free too.
 
 `textcroft site add <name>` creates a site while the server is running.
+
+### Files or SQLite
+
+Flat files are the default and need no decision. SQLite is for people who would rather have a database and still want something small and simple: the content is one file, and it's fast enough for most blogs and text-based sites. Each site chooses in `site.yaml`:
+
+```yaml
+name: Garden
+storage: files    # the default, or: sqlite
+```
+
+| | `files` (default) | `sqlite` |
+|---|---|---|
+| Content lives in | `content/`, one file for each entry | `data/<site>/content.db`, one row for each entry |
+| Earlier versions | Git | A revisions table |
+| Edit outside the CMS | Any text editor, script or `git pull` | Through the admin, API or CLI |
+| Share through a Git remote | Yes | No |
+| Suits | Most sites, and anything developers also edit | Blogs and text-based sites whose owners want one small file and no Git |
+
+**The two behave the same everywhere else:** the editor, MDC components, checks, roles, drafts, REST and GraphQL. Models stay in files for both (D10), and so do media binaries.
+
+- **A row holds the whole document**, front matter and Markdown, exactly as the file driver would write it, plus its ID, slug, collection and version hash. Nothing about a component or a field is stored differently.
+- **`textcroft storage garden --to sqlite`** and **`--to files`** switch a site. The command copies, reads everything back, compares it, and only then changes `site.yaml`. The old store is kept until somebody deletes it.
+- **History doesn't cross over in 1.0.** Current content and drafts do. Earlier versions stay readable in the store that was left behind.
+- **`textcroft export`** writes any site out as files, so choosing SQLite never locks content in.
 
 ### A model
 
@@ -289,13 +319,15 @@ Each field type defines six things in one place: validation, file format, index 
 
 If the process dies between steps 4 and 5, the file is right and the index is stale. Startup compares hashes and repairs it. If it dies before step 6, startup finds the uncommitted file and queues the commit.
 
+**In a SQLite site,** steps 3 to 5 become one transaction in `content.db`, which stores the new text and adds a revision, followed by the index update. There is no file to rename and no Git commit. The conflict check in step 2 is the same.
+
 ### Edits made outside the CMS
 
-A watcher picks up changes from a text editor, script or `git pull`. Valid files are indexed. Invalid files are reported in the admin and by `textcroft doctor`, and the last good version keeps being served.
+In a site that uses files, a watcher picks up changes from a text editor, script or `git pull`. Valid files are indexed. Invalid files are reported in the admin and by `textcroft doctor`, and the last good version keeps being served.
 
 ### Relations
 
-Files have no foreign keys, so each relation declares `onDelete`:
+References live inside the documents, so no database can enforce them. Each relation declares `onDelete`:
 
 - `restrict` (default): block the delete and list what points to the entry
 - `clear`: remove the reference from every entry that has it, in one Git commit
@@ -316,11 +348,11 @@ An invalid model is rejected at load and the last good one stays active. Renamin
 - **Unpublish:** moves the entry back to drafts and commits the removal. **Earlier versions remain in Git history**, and the admin says so.
 - **Scheduled publishing:** stored in `private.db`, run by the server, caught up after downtime.
 
-Every commit carries an `Entry-Id` trailer, so history follows an entry through renames. Restoring an old version creates a new draft; it never rewrites history. Commits use the editor's display name and a no-reply address by default, so staff email addresses don't end up in a public repo.
+Every commit carries an `Entry-Id` trailer, so history follows an entry through renames. Restoring an old version creates a new draft; it never rewrites history. In a SQLite site, publishing adds a row to the revisions table with the editor, time and full text, and the admin shows history the same way. Commits use the editor's display name and a no-reply address by default, so staff email addresses don't end up in a public repo.
 
 ### Working with a remote
 
-Pushes run in a queue and retry. If the remote has moved, Textcroft rebases. If two changes touch the same file, it stops syncing, alerts an administrator and keeps serving local content. It never resolves a content conflict by guessing.
+This applies to sites that use files. Pushes run in a queue and retry. If the remote has moved, Textcroft rebases. If two changes touch the same file, it stops syncing, alerts an administrator and keeps serving local content. It never resolves a content conflict by guessing.
 
 ---
 
@@ -446,6 +478,7 @@ Each release candidate gets a red-team and blue-team pass, recorded in `SECURITY
 |---|---|
 | Lossless editing | 100% of the round-trip corpus, plus 100,000 generated documents, keep their meaning; a second save changes no bytes |
 | Crash safety | 1,000 forced kills during writes: no corrupt files, no lost acknowledged saves |
+| Storage parity | The contract, crash and round-trip suites pass on both drivers; a site converted to SQLite and back gives byte-identical files |
 | Rebuild | Deleting `index.db` and rebuilding gives identical API results |
 | API parity | All contract scenarios match across REST and GraphQL |
 | Scale | 10,000 entries in one site, on a 2 vCPU, 4 GB server |
@@ -469,7 +502,7 @@ Commercial quality also covers what sits around the code: installation in under 
 - **Frontend:** anywhere, including Netlify. Static sites can rebuild from a publish webhook.
 - **Netlify can't host the CMS itself.** It has no persistent disk or long-running process.
 
-**Back up** `sites/`, `data/private.db` and each site's `drafts/`. The `index.db` files can be left out. A Git remote covers only published content and media metadata, so it is not a full backup. `textcroft backup` produces one archive, for one site or the whole install, with a consistent copy of the live SQLite file.
+**Back up** `sites/`, `data/private.db` and each site's `drafts/`. Those drafts sit beside `content.db`, which must be backed up for any site that uses SQLite. The `index.db` files can be left out. A Git remote covers only published content and media metadata, so it is not a full backup. `textcroft backup` produces one archive, for one site or the whole install, with a consistent copy of every live SQLite file.
 
 ---
 
@@ -480,11 +513,11 @@ Each ends at a gate. Don't start the next until the gate passes.
 | # | Deliverable | Gate |
 |---|---|---|
 | **M0** | MDC parser, serializer, Vue renderer and a bare editor page | Prose, pull quote, gallery and an inline badge survive save and reopen, and render as Vue components; round-trip suite passes |
-| **M1** | Core: sites, models, file store, index, relations, `doctor`, CLI | Crash test and rebuild test pass |
+| **M1** | Core: sites, models, file store, index, relations, `doctor`, CLI | Crash test and rebuild test pass; the storage tests also run against a small in-memory driver, to keep the interface honest |
 | **M2** | REST and GraphQL, reading and writing, with tokens; the neutral content tree | Contract suite passes on both |
 | **M3** | Admin: sign-in, roles, lists, entry forms, media | A non-developer creates and publishes an entry unaided |
 | **M4** | Full editor, drafts, history, live preview, scheduling | Two people editing one entry never lose work |
-| **M5** | Accessibility checks, Git remote sync, webhooks, backup | Restore drill passes |
+| **M5** | SQLite storage, accessibility checks, Git remote sync, webhooks, backup | Storage parity and the restore drill pass |
 | **M6** | Strapi 5 importer and example Nuxt site | A real Strapi project imports with a report of anything skipped |
 | **M7** | Beta, audits, documentation, 60 days of real use | Every gate in section 12 |
 
@@ -497,10 +530,11 @@ Each ends at a gate. Don't start the next until the gate passes.
 | Risk | Response |
 |---|---|
 | The editor damages someone's content | M0 comes first; raw blocks; source mode; Git history |
-| Scope outgrows one maintainer | Twelve field types, one driver, deferral list above |
+| Scope outgrows one maintainer | Twelve field types, a second driver that stores the same text, deferral list above |
 | GraphQL doubles the API work | One service, generated schema, shared contract tests |
 | MDC syntax or its parser changes | Our own serializer, a pinned parser version, and a written description of the subset we support |
-| Files and index disagree | Hash checks at startup, watcher, `doctor`, disposable index |
+| The two stores drift apart in behavior | One contract suite for both, and no feature that works on only one unless the table in section 4 says so |
+| Content and index disagree | Hash checks at startup, watcher, `doctor`, disposable index |
 | Media fills the server disk | Usage on the health page, quotas, S3 driver in 1.1 |
 | One busy site slows the others | Per-site indexes, request limits, a usage view per site; separate installs when it matters |
 | Security upkeep after release | Few dependencies, automated updates, published support policy |

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Textcroft: a headless CMS that keeps your content in files</title>
-<meta name="description" content="A free, open source headless CMS for Node, in development. Content stays in files, with Vue components in Markdown, REST and GraphQL. No database server.">
+<meta name="description" content="A free, open source headless CMS for Node, in development. Content lives in files, or SQLite if you choose. Vue components in Markdown, REST and GraphQL.">
 <meta name="author" content="Christopher Schweda">
 <link rel="canonical" href="https://textcroft.com/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -14,11 +14,11 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://textcroft.com/">
 <meta property="og:title" content="Textcroft: a headless CMS that keeps your content in files">
-<meta property="og:description" content="Free and open source, for Node. REST and GraphQL, no database server. In development.">
+<meta property="og:description" content="Free and open source, for Node. Files by default, SQLite if you like, and no database server. In development.">
 <meta property="og:image" content="https://textcroft.com/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Textcroft. Your content stays in files. No database server.">
+<meta property="og:image:alt" content="Textcroft. Files by default. SQLite if you like. No database server.">
 <meta name="twitter:card" content="summary_large_image">
 <!-- When the page changes, update dateModified below. -->
 <script type="application/ld+json">
@@ -40,7 +40,7 @@
    "@id": "https://textcroft.com/#webpage",
    "url": "https://textcroft.com/",
    "name": "Textcroft: a headless CMS that keeps your content in files",
-   "description": "A free, open source headless CMS for Node, in development. Content stays in files, with Vue components in Markdown, REST and GraphQL. No database server.",
+   "description": "A free, open source headless CMS for Node, in development. Content lives in files, or SQLite if you choose. Vue components in Markdown, REST and GraphQL.",
    "inLanguage": "en",
    "isPartOf": {
     "@id": "https://textcroft.com/#website"
@@ -64,7 +64,7 @@
    "@type": "SoftwareSourceCode",
    "@id": "https://textcroft.com/#project",
    "name": "Textcroft",
-   "description": "A headless CMS for Node that will keep content in Markdown and YAML files, with REST and GraphQL and no database server. In development: there is nothing to install yet.",
+   "description": "A headless CMS for Node that will keep content in Markdown and YAML files by default, or in SQLite, with REST and GraphQL and no database server. In development: there is nothing to install yet.",
    "url": "https://textcroft.com/",
    "codeRepository": "https://github.com/cschweda/textcroft",
    "license": "https://opensource.org/licenses/MIT",
@@ -97,6 +97,7 @@
   <nav aria-label="Main"><ul>
     <li><a href="#what">What it is</a></li>
     <li><a href="#vue">Vue components</a></li>
+    <li><a href="#storage">Files or SQLite</a></li>
     <li><a href="#compare">Compare</a></li>
     <li><a href="#install">Installing it</a></li>
     <li><a href="https://github.com/cschweda/textcroft">GitHub</a></li>
@@ -107,9 +108,9 @@
   <section class="wrap hero">
     <h1>textcroft</h1>
     <div class="cols">
-      <p class="lead">Your content stays in files. No database server.</p>
+      <p class="lead">Files by default. SQLite if you like. No database server.</p>
       <div>
-        <p>Textcroft is a free content management system for Node. It will keep every page in a text file you can open without it, and serve it to any website through REST or GraphQL.</p>
+        <p>Textcroft is a free content management system for Node. It will keep every page in a text file you can open without it, and serve it to any website through REST or GraphQL. If you’d rather have a database, you can choose SQLite.</p>
         <p class="status"><strong>In development.</strong> The design is written. There is nothing to install yet.</p>
       </div>
     </div>
@@ -310,13 +311,31 @@ const width = (n: number) =&gt; `${n / most.value * 100}%`
     </dl>
   </section>
 
+  <section class="wrap" id="storage" aria-labelledby="storage-h">
+    <h2 id="storage-h">Files, or SQLite</h2>
+    <p class="note">Textcroft keeps content in plain files unless you say otherwise. If you’d rather have a database, choose SQLite. It’s small and simple, the whole thing is one file, and it’s fast enough for most blogs and text-based websites.</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="Files and SQLite compared">
+      <table class="stores">
+        <thead><tr><td></td><th scope="col">Files <span>the default</span></th><th scope="col">SQLite <span>your choice</span></th></tr></thead>
+        <tbody>
+          <tr><th scope="row">What you have</th><td>A folder, with one Markdown file for each page</td><td>One file, holding the same Markdown for every page</td></tr>
+          <tr><th scope="row">Old versions</th><td>In Git</td><td>In the database</td></tr>
+          <tr><th scope="row">Edit without Textcroft</th><td>Yes, in any text editor</td><td>No, but you can export to files</td></tr>
+          <tr><th scope="row">Good for</th><td>Most sites, and anything developers edit too</td><td>Blogs and text sites that would rather skip Git</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="big">Editors, components and both APIs work the same way. Each site makes its own choice, and can change its mind.</p>
+    <p class="fine">Postgres, MySQL and MongoDB aren’t supported, and won’t be. Each would mean another server to look after, and a site that needs one has outgrown Textcroft.</p>
+  </section>
+
   <section class="wrap" aria-labelledby="plan-h">
     <h2 id="plan-h">What version 1 will do</h2>
     <dl class="list">
-      <div><dt>Edit without Markdown</dt><dd>A visual editor for people, clean text files underneath.</dd></div>
+      <div><dt>Edit without Markdown</dt><dd>A visual editor for people, clean Markdown underneath.</dd></div>
       <div><dt>Publish without a rebuild</dt><dd>The API serves a change as soon as it’s published.</dd></div>
       <div><dt>REST and GraphQL</dt><dd>Read and write through either one, under the same permissions.</dd></div>
-      <div><dt>Keep every version</dt><dd>Published content lives in Git, so an old page can be read or brought back.</dd></div>
+      <div><dt>Keep every version</dt><dd>Git keeps the history of your files, and SQLite keeps its own. Either way, an old page can be read or brought back.</dd></div>
       <div><dt>Check before publishing</dt><dd>Missing image descriptions, skipped headings and tables with no header row are caught first.</dd></div>
       <div><dt>Free, all of it</dt><dd>Users, roles, history and both APIs are MIT licensed. There’s no paid edition.</dd></div>
     </dl>
@@ -333,7 +352,7 @@ const width = (n: number) =&gt; `${n / most.value * 100}%`
           <tr><th scope="row">Use it today</th><td>Yes</td><td>Yes</td><td>Yes</td><td><strong>Not yet</strong></td></tr>
           <tr><th scope="row">What it is</th><td>Headless CMS</td><td>Website framework, not a CMS</td><td>CMS built on Laravel</td><td>Headless CMS</td></tr>
           <tr><th scope="row">Runs on</th><td>Node</td><td>Node</td><td>PHP</td><td>Node</td></tr>
-          <tr><th scope="row">Where content lives</th><td>A database</td><td>Files, or any source you connect</td><td>Files, or a database</td><td>Files</td></tr>
+          <tr><th scope="row">Where content lives</th><td>A database</td><td>Files, or any source you connect</td><td>Files, or a database</td><td>Files, or SQLite</td></tr>
           <tr><th scope="row">Editing screen</th><td>Yes</td><td>No. You add a CMS.</td><td>Yes</td><td>Planned</td></tr>
           <tr><th scope="row">Components in Markdown</th><td>No. Blocks sit beside the text.</td><td>Yes, with MDX</td><td>Its own template tags, if you turn them on</td><td>Planned, with MDC and Vue 3</td></tr>
           <tr><th scope="row">REST and GraphQL</th><td>Both, free</td><td>No</td><td>Both, in the paid edition</td><td>Planned: both, free</td></tr>
@@ -376,7 +395,7 @@ const width = (n: number) =&gt; `${n / most.value * 100}%`
           <li>Node and Git.</li>
           <li>A domain name, if people will edit from elsewhere.</li>
         </ul>
-        <p>You won’t need a database server. SQLite is built in, for search and sign-ins.</p>
+        <p>You won’t need a database server, even if you choose SQLite. It’s built in, and there’s nothing to run.</p>
       </div>
       <div>
         <h3>How it will go</h3>

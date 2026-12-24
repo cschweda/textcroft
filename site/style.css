@@ -98,6 +98,17 @@ td { color: var(--body); }
 
 .hint { margin-bottom: 12px; color: var(--green); font-weight: 600; }
 @media (min-width: 1100px) { .hint { display: none; } }
+.stores { min-width: 0; table-layout: fixed; }
+.stores thead td { width: 24%; }
+.stores tbody th { width: auto; font-weight: 700; }
+.stores thead th { font-size: 24px; letter-spacing: -.025em; }
+.stores thead span { display: inline-block; margin-left: 6px; color: var(--green); font-size: 16px; letter-spacing: 0; }
+@media (max-width: 639px) {
+  .stores { font-size: 16px; line-height: 1.45; }
+  .stores th, .stores td { padding-right: 12px; }
+  .stores thead td { width: 27%; }
+  .stores thead span { display: block; margin-left: 0; }
+}
 .compare { min-width: 1040px; font-size: 17px; line-height: 1.45; }
 .compare tbody th { width: 17%; font-weight: 700; }
 .compare thead th { font-size: 22px; letter-spacing: -.025em; }

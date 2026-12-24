@@ -1,10 +1,10 @@
-![Textcroft, an open source headless CMS. Your content stays in files. No database server.](.github/assets/og-image.png)
+![Textcroft, an open source headless CMS. Files by default. SQLite if you like. No database server.](.github/assets/og-image.png)
 
 # Textcroft
 
-Textcroft is an open source, headless CMS for Node that keeps your content in
-readable files. There is no database server to run, and your content is never
-locked in one.
+Textcroft is an open source, headless CMS for Node. It keeps your content in readable
+files, or in SQLite if you prefer. There is no database server to run, and your content is
+never locked in.
 
 > **Status: early design.** There is nothing to install yet. The first milestone
 > is proving that the editor can save and reopen a file without losing anything.
@@ -14,11 +14,12 @@ locked in one.
 Most headless CMSs put your writing in a database. Textcroft keeps it in Markdown
 and YAML, under Git, and serves it to any frontend through REST or GraphQL.
 
-- **Files are the source of truth.** Read, search, diff, branch and roll back your
+- **Files by default.** Read, search, diff, branch and roll back your
   content with tools you already have.
+- **SQLite if you like.** It's small, simple and one file, and fast enough for most blogs
+  and text-based sites. Each site can choose it, and switch back later. It holds the same
+  Markdown, with no server to run. There's no Postgres, MySQL or MongoDB.
 - **Changes go live on publish.** The API serves them right away, with no rebuild.
-- **SQLite is only an index.** It makes queries fast. Delete it and it rebuilds
-  from your files.
 - **Everything is free.** Roles, revisions, Git and both APIs are MIT licensed.
   There is no paid edition, and no license key.
 - **Your server is the only limit.** Install it as often as you like, and run as many
@@ -63,6 +64,7 @@ underneath. The format may still change before the first release.
 - Drafts, scheduled publishing, live preview and Git-backed history
 - Users, custom roles, two-factor sign-in and scoped API tokens
 - Many separate sites in one install, each with its own content, editors and API
+- A choice of files or SQLite for each site
 - Media library and navigation trees
 - Accessibility checks when an entry is published
 - An importer for Strapi 5
